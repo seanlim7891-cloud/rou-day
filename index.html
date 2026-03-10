@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Coding Year Progress</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --bar-bg: #f0f0f0;
+            --text-main: #37352f;
+            --text-sub: #6b6b6b;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            --accent-color: #4facfe;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bar-bg: #2f2f2f;
+                --text-main: #ffffff;
+                --text-sub: #9b9b9b;
+                --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: transparent;
+        }
+
+        .widget-container {
+            width: 90%;
+            max-width: 600px;
+            padding: 24px;
+            background: var(--bg-glass);
+            border-radius: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .title-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .percentage {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 프로그레스 바 */
+        .progress-track {
+            position: relative;
+            width: 100%;
+            height: 16px;
+            background-color: var(--bar-bg);
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--primary-gradient);
+            border-radius: 50px;
+            transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.4);
+        }
+
+        /* 화살표 및 날짜 컨테이너 */
+        .indicator-area {
+            position: relative;
+            width: 100%;
+            margin-top: 8px;
+            height: 40px;
+        }
+
+        /* 현재 시점 화살표 */
+        .arrow-marker {
+            position: absolute;
+            top: 0;
+            left: 0%; /* JS로 제어 */
+            transform: translateX(-50%);
+            color: var(--accent-color);
+            font-size: 14px;
+            transition: left 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 날짜 텍스트 */
+        .date-display {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-sub);
+            letter-spacing: 0.5px;
+        }
+
+        /* 프로그레스 바 광택 효과 */
+        .progress-fill::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(255,255,255,0) 0%,
+                rgba(255,255,255,0.2) 50%,
+                rgba(255,255,255,0) 100%
+            );
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="widget-container">
+        <div class="header">
+            <div class="title-group">
+                <span class="subtitle" id="year-label">YEAR PROGRESS</span>
+                <span class="title">2026년의 여정</span>
+            </div>
+            <div class="percentage" id="percent-text">0%</div>
+        </div>
+        
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-bar"></div>
+        </div>
+
+        <div class="indicator-area">
+            <div class="arrow-marker" id="arrow-marker">▲</div>
+            <div class="date-display" id="current-date">0000.00.00</div>
+        </div>
+    </div>
+
+    <script>
+        function updateYearProgress() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            
+            const start = new Date(year, 0, 1);
+            const end = new Date(year + 1, 0, 1);
+            
+            const total = end - start;
+            const elapsed = now - start;
+            const progress = (elapsed / total) * 100;
+            
+            const bar = document.getElementById('progress-bar');
+            const text = document.getElementById('percent-text');
+            const yearLabel = document.getElementById('year-label');
+            const arrow = document.getElementById('arrow-marker');
+            const dateDisplay = document.getElementById('current-date');
+
+            // 텍스트 업데이트
+            yearLabel.innerText = `${year} YEAR PROGRESS`;
+            dateDisplay.innerText = `Today: ${year}.${month}.${day}`;
+            
+            const formattedProgress = progress.toFixed(1);
+            
+            // 애니메이션 실행 (바와 화살표 동기화)
+            setTimeout(() => {
+                bar.style.width = formattedProgress + '%';
+                arrow.style.left = formattedProgress + '%';
+                text.innerText = formattedProgress + '%';
+            }, 200);
+        }
+
+        updateYearProgress();
+        setInterval(updateYearProgress, 60000); // 1분마다 갱신
+    </script>
+</body>
+</html>
